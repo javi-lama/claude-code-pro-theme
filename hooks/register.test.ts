@@ -24,17 +24,84 @@ const luminance = (color: Rgb) => {
 
 const contrast = (text: Rgb, ground: Rgb) => (luminance(text) + 0.05) / (luminance(ground) + 0.05)
 
-const wash = ([r, g, b]: Rgb, alpha: number): Rgb => [
-  r + (255 - r) * alpha,
-  g + (255 - g) * alpha,
-  b + (255 - b) * alpha,
+const ratio = (a: Rgb, b: Rgb) => Math.max(contrast(a, b), contrast(b, a))
+
+const mix = (ground: Rgb, ink: Rgb, alpha: number): Rgb => [
+  ground[0] + (ink[0] - ground[0]) * alpha,
+  ground[1] + (ink[1] - ground[1]) * alpha,
+  ground[2] + (ink[2] - ground[2]) * alpha,
 ]
+
+// The palette's color for a name, or a mid gray that fails every contrast check.
+const paint = (mode: 'light' | 'dark', name: string) => rgb(colors.inputs[mode]?.[name] ?? '#808080')
+
+// The grays each mode draws its four surfaces with, and the ink of its washes.
+const MODES = {
+  light: { surfaces: ['gray-20', 'gray-10', 'gray-0'], ink: 'gray-900', hover: 0.05, text: 'gray-900' },
+  dark: { surfaces: ['gray-900', 'gray-850', 'gray-830', 'gray-800'], ink: 'gray-0', hover: 0.075, text: 'gray-50' },
+} as const
 
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
 
 test('the app accepts the palette', () => {
   expect(problems.filter(line => line.startsWith("Desktop won't paint"))).toEqual([])
   expect(checkColors(colors).filter(line => line.startsWith("Desktop won't paint"))).toEqual([])
+})
+
+test('the look holds on screens with no session, in either mode', () => {
+  // The app keeps the colors after a session is left, but forces a mode for 2 seconds
+  // only. A look with one mode, or one that names a mode, then falls back to the app's
+  // own colors on the New session screen.
+  expect(Object.keys(colors.inputs.light ?? {}).length > 0).toBe(true)
+  expect(Object.keys(colors.inputs.light ?? {}).sort()).toEqual(Object.keys(colors.inputs.dark ?? {}).sort())
+  expect(look.overrideColorScheme).toBeUndefined()
+  expect(Object.keys(colors.codeTheme ?? {}).sort()).toEqual(['dark', 'light'])
+})
+
+test('light mode words stay readable on every surface', () => {
+  const words = {
+    'gray-900': 7, // text-primary
+    'gray-600': 3.6, // placeholders. Secondary text is darker, see the sand test
+    'gray-400': 4.5, // text-muted
+    'role-accent-600': 4.5, // links
+    'role-danger-600': 4.5,
+    'role-success-600': 4.5,
+    'role-warning-600': 4.5,
+    'role-pro-600': 4.5,
+  }
+
+  for (const [name, least] of Object.entries(words)) {
+    for (const surface of MODES.light.surfaces) {
+      expect(`${name} on ${surface}: ${ratio(paint('light', name), paint('light', surface)) >= least}`).toBe(
+        `${name} on ${surface}: true`,
+      )
+    }
+  }
+})
+
+test('light mode keeps the roles of dark mode', () => {
+  const light = colors.inputs.light ?? {}
+
+  // Rings: green, yellow, then red. Links are cyan, not the fill's green.
+  expect(light['role-accent-fill']).toBe('#269d69')
+  expect(light['role-warning-fill']).toBe('#e8a91c')
+  expect(light['role-danger-fill']).toBe('#cc2d60')
+  expect(light['role-accent-600']).toBe('#00769d')
+  expect(light['text-user-message']).toBe('#d11f57')
+})
+
+test('light mode code has pink keywords and green strings, as dark mode does', () => {
+  // One Light has purple keywords and faint comments.
+  expect(colors.codeTheme).toEqual({ light: 'pierre-light', dark: 'monokai' })
+})
+
+test('sand still reads as a color in light mode', () => {
+  // Under `contrast: 'more'` the app draws secondary text halfway to text-primary. That
+  // is white in dark mode but near-black in light mode, which hides a muted sand.
+  const shown = mix(paint('light', 'gray-600'), paint('light', 'gray-900'), 0.5)
+
+  expect(Math.max(...shown) - Math.min(...shown) >= 50).toBe(true)
+  expect(ratio(shown, paint('light', 'gray-20')) >= 4.5).toBe(true)
 })
 
 test('replies, prompts and questions share one white', () => {
@@ -76,16 +143,13 @@ test('links and accents stay cyan under the green fill', () => {
 })
 
 test('words on a colored fill stay readable, also under the pointer', () => {
-  const dark = colors.inputs.dark ?? {}
-
-  for (const name of ['accent', 'warning', 'danger']) {
-    const label = rgb(dark[`role-${name}-on`] ?? '#808080')
-
-    for (const fill of [`role-${name}-fill`, `role-${name}-fill-hover`]) {
-      const ground = rgb(dark[fill] ?? '#808080')
-      const [light, dim] = luminance(ground) > luminance(label) ? [ground, label] : [label, ground]
-
-      expect(contrast(light, dim) >= 4.5).toBe(true)
+  for (const mode of ['light', 'dark'] as const) {
+    for (const name of ['accent', 'warning', 'danger']) {
+      for (const fill of [`role-${name}-fill`, `role-${name}-fill-hover`]) {
+        expect(`${mode} ${fill}: ${ratio(paint(mode, `role-${name}-on`), paint(mode, fill)) >= 4.5}`).toBe(
+          `${mode} ${fill}: true`,
+        )
+      }
     }
   }
 })
@@ -100,6 +164,14 @@ test('replies have a line down their left side, and prompts have none', () => {
   expect([look.style?.UserMessage].flat()[0]?.shadow).toBe('none')
 })
 
+test('the line beside replies shows in both modes', () => {
+  const shadow = [look.style?.AssistantMessage].flat()[0]?.shadow
+  const line = rgb(typeof shadow === 'object' ? shadow.color : '#808080')
+
+  expect(ratio(line, paint('light', 'gray-10')) >= 2.5).toBe(true)
+  expect(ratio(line, paint('dark', 'gray-850')) >= 2.5).toBe(true)
+})
+
 test('boxes ask for the stronger border', () => {
   // Without it the app draws box outlines at 10% of gray-0, which barely shows.
   expect(colors.contrast).toBe('more')
@@ -112,13 +184,31 @@ test('no row sets a color, which would repaint its links and slash commands', ()
   expect(rules.filter(rule => rule !== undefined && 'color' in rule)).toEqual([])
 })
 
-test('the app paints the heading color', () => {
-  // gray-800 is surface-3, the lightest surface. The app lays its 7.5% hover
-  // wash and a 10% wash of the text over it, then refuses a color under 3:1.
-  const lightest = rgb(colors.inputs.dark?.['gray-800'] ?? '#ffffff')
-  const ground = wash(wash(lightest, 0.075), 0.1)
+test('the app paints the heading color in both modes', () => {
+  // A raw color would be the same in both modes, and the app refuses it in one. The
+  // app lays three washes over each surface: the prompt bubble (5%), the hover, and 10%
+  // of the reply's text color. It then draws headings as plain text if their color is
+  // under 3:1 on any of them. The least here leaves a little room for rounding.
+  expect(look.style?.Heading?.color).toBe('text-user-message')
 
-  expect(contrast(rgb(look.style?.Heading?.color ?? '#000000'), ground) >= 3).toBe(true)
+  for (const mode of ['light', 'dark'] as const) {
+    const { surfaces, ink, hover, text } = MODES[mode]
+    const heading = paint(mode, 'text-user-message')
+
+    for (const surface of surfaces) {
+      const bubble = mix(paint(mode, surface), paint(mode, ink), 0.05)
+      const ground = mix(mix(bubble, paint(mode, ink), hover), paint(mode, text), 0.1)
+
+      expect(`${mode} ${surface}: ${ratio(heading, ground) >= 3.05}`).toBe(`${mode} ${surface}: true`)
+    }
+  }
+})
+
+test('the heading color stays off prompts', () => {
+  // `text-user-message` also colors a prompt whose rule has no background of its own.
+  const prompts = [look.style?.UserMessage].flat()
+
+  expect(prompts.every(rule => rule?.backgroundColor !== undefined)).toBe(true)
 })
 
 test('words are no smaller than the app\'s own, and headings are larger', () => {
@@ -142,5 +232,5 @@ test('a session start sets the look once', async ($, on) => {
 
   expect(sets.length).toBe(1)
   expect(sets[0]?.style).toEqual(look.style)
-  expect(sets[0]?.colors?.inputs.light).toBeUndefined()
+  expect(sets[0]?.colors).toEqual(colors)
 })
