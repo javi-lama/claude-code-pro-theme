@@ -48,15 +48,56 @@ test('quotes draw in a soft sand', () => {
   expect(colors.inputs.dark?.['gray-200']).toBe('#c7b57c')
 })
 
-test('the main button is cyan with readable dark text', () => {
+test('the ring base and main button are white, with readable dark text', () => {
   // In dark mode the button is gray-0, or gray-100 under the pointer, with
-  // gray-900 text. Borders and the second button are faint tints of gray-0.
+  // gray-900 text. The unfilled part of a usage ring, borders and the second
+  // button are tints of gray-0, so they cannot have a color of their own.
   const dark = colors.inputs.dark ?? {}
   const label = rgb(dark['gray-900'] ?? '#ffffff')
 
-  expect(dark['gray-0']).toBe('#78dce8')
+  expect(dark['gray-0']).toBe('#ffffff')
+  expect(dark['gray-100']).toBe('#e6e6e6')
   expect(contrast(rgb(dark['gray-0'] ?? '#000000'), label) >= 4.5).toBe(true)
   expect(contrast(rgb(dark['gray-100'] ?? '#000000'), label) >= 4.5).toBe(true)
+})
+
+test('usage rings and meters go green, yellow, then red', () => {
+  // The app picks the fill by level: accent under 75%, warning from 75%, danger from 90%.
+  const dark = colors.inputs.dark ?? {}
+
+  expect(dark['role-accent-fill']).toBe('#a9dc76')
+  expect(dark['role-warning-fill']).toBe('#ffd866')
+  expect(dark['role-danger-fill']).toBe('#ff6188')
+})
+
+test('links and accents stay cyan under the green fill', () => {
+  expect(colors.inputs.dark?.['role-accent-250']).toBe('#78dce8')
+  expect(colors.inputs.dark?.['role-accent-300']).toBe('#78dce8')
+})
+
+test('words on a colored fill stay readable, also under the pointer', () => {
+  const dark = colors.inputs.dark ?? {}
+
+  for (const name of ['accent', 'warning', 'danger']) {
+    const label = rgb(dark[`role-${name}-on`] ?? '#808080')
+
+    for (const fill of [`role-${name}-fill`, `role-${name}-fill-hover`]) {
+      const ground = rgb(dark[fill] ?? '#808080')
+      const [light, dim] = luminance(ground) > luminance(label) ? [ground, label] : [label, ground]
+
+      expect(contrast(light, dim) >= 4.5).toBe(true)
+    }
+  }
+})
+
+test('replies have a line down their left side, and prompts have none', () => {
+  const reply = [look.style?.AssistantMessage].flat()[0]
+  const shadow = reply?.shadow
+
+  // A shadow with no blur, moved left, is the one way to draw a single side.
+  expect(typeof shadow === 'object' && (shadow.x ?? 0) < 0 && !shadow.y && !shadow.blur).toBe(true)
+  expect((reply?.paddingLeft ?? 0) > 0).toBe(true)
+  expect([look.style?.UserMessage].flat()[0]?.shadow).toBe('none')
 })
 
 test('boxes ask for the stronger border', () => {

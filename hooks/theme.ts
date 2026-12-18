@@ -10,7 +10,7 @@ const CYAN = '#78dce8'
 const PURPLE = '#ab9df2'
 const GRAY = '#939293'
 const WHITE = '#ffffff'
-const LIGHT_CYAN = '#a5e8f0' // CYAN under the pointer
+const LIGHT_GRAY = '#e6e6e6' // WHITE under the pointer
 // YELLOW, faded, since full yellow was too much across the app. `contrast` below
 // draws it halfway to white, so this is deeper than the sand that shows.
 const SAND = '#c7b57c'
@@ -26,11 +26,14 @@ const role = (color: string) => ({ seed: color, stops: { 250: color, 300: color 
 export const { theme: colors, problems } = makeColors({
   label: 'Soft Pro',
   only: 'dark',
+  // Each role also has a fill, which usage rings and meters use: accent, then warning
+  // from 75% and danger from 90%. `fillShade` names the fill's stop. Links use 250 and
+  // 300, so they stay cyan.
   roles: {
-    accent: role(CYAN),
-    danger: role(PINK),
+    accent: { seed: CYAN, stops: { 250: CYAN, 300: CYAN, 400: GREEN, 450: CYAN }, fillShade: 400 },
+    danger: { seed: PINK, stops: { 250: PINK, 300: PINK }, fillShade: 300 },
     success: role(GREEN),
-    warning: role(ORANGE),
+    warning: { seed: ORANGE, stops: { 200: YELLOW, 250: ORANGE, 300: ORANGE }, fillShade: 200 },
     pro: role(PURPLE),
   },
   dark: {
@@ -45,10 +48,11 @@ export const { theme: colors, problems } = makeColors({
         'text-muted': GRAY,
       },
       // Single stops, since an anchor would also tint the grays around it.
-      // 0 and 100: the main button and its hover. Borders, dividers and the second
-      // button are faint tints of 0. Text is 50, so it stays white.
+      // 0 and 100: the main button and its hover. The unfilled part of usage rings,
+      // borders, dividers and the second button are tints of 0, so a color here shows
+      // behind the ring's green, yellow and red. Text is 50.
       // 200: text-secondary, which is quotes, tool rows and other secondary text.
-      stops: { 0: CYAN, 100: LIGHT_CYAN, 200: SAND },
+      stops: { 0: WHITE, 100: LIGHT_GRAY, 200: SAND },
     },
     git: {
       added: GREEN,
@@ -79,6 +83,15 @@ export const look: ThemeSetArgs = {
       radius: 0,
       padding: 0,
       shadow: 'none',
+    },
+    // The line down the left of a reply. `borderWidth` draws all four sides, so this is a
+    // shadow with no blur that shows only to the left. The app draws no line beside
+    // tool rows or the short notes between steps.
+    AssistantMessage: {
+      radius: 0,
+      padding: 0,
+      paddingLeft: 14,
+      shadow: { x: -2, color: GRAY },
     },
     ToolUse: { fontFamily: ['code'] },
   },
