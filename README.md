@@ -27,6 +27,7 @@ Start a new session to see the change.
 - Dark mode only. Terminal sessions keep their own colors.
 - The app decides which code font it uses, and where messages sit.
 - Questions, permission prompts and the message box take the theme's colors but keep the app's font.
+- The short progress notes Claude writes between steps are white but keep the app's font. The app does not let a theme style them.
 - Table headers, bold text, list markers and inline code stay white, and code blocks keep the app's layout.
 - Main buttons are cyan across the app. Boxes, such as task lists, file changes and decisions, have a cyan outline.
 - Quotes are a soft sand, and so are tool rows, question descriptions and other secondary text, which share one color.
