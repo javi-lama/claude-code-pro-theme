@@ -43,8 +43,9 @@ test('replies, prompts and questions share one white', () => {
 })
 
 test('quotes draw in a soft sand', () => {
-  // gray-200 is the palette's text-secondary in dark mode, which quotes use.
-  expect(colors.inputs.dark?.['gray-200']).toBe('#cdc5ad')
+  // gray-200 is the palette's text-secondary in dark mode, which quotes use. The app draws it
+  // halfway to white under `contrast: 'more'`, so this is deeper than what shows.
+  expect(colors.inputs.dark?.['gray-200']).toBe('#c7b57c')
 })
 
 test('the main button is cyan with readable dark text', () => {
@@ -56,6 +57,11 @@ test('the main button is cyan with readable dark text', () => {
   expect(dark['gray-0']).toBe('#78dce8')
   expect(contrast(rgb(dark['gray-0'] ?? '#000000'), label) >= 4.5).toBe(true)
   expect(contrast(rgb(dark['gray-100'] ?? '#000000'), label) >= 4.5).toBe(true)
+})
+
+test('boxes ask for the stronger border', () => {
+  // Without it the app draws box outlines at 10% of gray-0, which barely shows.
+  expect(colors.contrast).toBe('more')
 })
 
 test('no row sets a color, which would repaint its links and slash commands', () => {

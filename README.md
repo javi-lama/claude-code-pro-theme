@@ -28,7 +28,7 @@ Start a new session to see the change.
 - The app decides which code font it uses, and where messages sit.
 - Questions, permission prompts and the message box take the theme's colors but keep the app's font.
 - Table headers, bold text, list markers and inline code stay white, and code blocks keep the app's layout.
-- Main buttons are cyan across the app. Borders, dividers and second buttons are a faint tint of the same cyan.
+- Main buttons are cyan across the app. Boxes, such as task lists, file changes and decisions, have a cyan outline.
 - Quotes are a soft sand, and so are tool rows, question descriptions and other secondary text, which share one color.
 
 An unofficial theme, not affiliated with Anthropic or Monokai.

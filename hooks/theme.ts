@@ -11,7 +11,9 @@ const PURPLE = '#ab9df2'
 const GRAY = '#939293'
 const WHITE = '#ffffff'
 const LIGHT_CYAN = '#a5e8f0' // CYAN under the pointer
-const SAND = '#cdc5ad' // YELLOW, faded: full yellow was too much across the app
+// YELLOW, faded, since full yellow was too much across the app. `contrast` below
+// draws it halfway to white, so this is deeper than the sand that shows.
+const SAND = '#c7b57c'
 
 // PINK is under 3:1 on the app's lightest surface, so the app refuses it as a
 // heading color and draws plain text. This is the same hue, light enough to paint.
@@ -59,6 +61,9 @@ export const { theme: colors, problems } = makeColors({
     },
   },
   codeTheme: { dark: 'monokai' },
+  // Draws box outlines, such as task lists, file changes and decisions, at 55% of
+  // stop 0 instead of 10%. It also lightens secondary text a little.
+  contrast: 'more',
 })
 
 // Only Heading names a color. A `color` on any other rule also repaints the links,
