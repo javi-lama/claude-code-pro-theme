@@ -47,6 +47,17 @@ test('quotes draw in a soft sand', () => {
   expect(colors.inputs.dark?.['gray-200']).toBe('#cdc5ad')
 })
 
+test('the main button is cyan with readable dark text', () => {
+  // In dark mode the button is gray-0, or gray-100 under the pointer, with
+  // gray-900 text. Borders and the second button are faint tints of gray-0.
+  const dark = colors.inputs.dark ?? {}
+  const label = rgb(dark['gray-900'] ?? '#ffffff')
+
+  expect(dark['gray-0']).toBe('#78dce8')
+  expect(contrast(rgb(dark['gray-0'] ?? '#000000'), label) >= 4.5).toBe(true)
+  expect(contrast(rgb(dark['gray-100'] ?? '#000000'), label) >= 4.5).toBe(true)
+})
+
 test('no row sets a color, which would repaint its links and slash commands', () => {
   const { Text, UserMessage, AssistantMessage, ToolUse } = look.style ?? {}
   const rules = [Text, UserMessage, AssistantMessage, ToolUse].flat()

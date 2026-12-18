@@ -10,6 +10,7 @@ const CYAN = '#78dce8'
 const PURPLE = '#ab9df2'
 const GRAY = '#939293'
 const WHITE = '#ffffff'
+const LIGHT_CYAN = '#a5e8f0' // CYAN under the pointer
 const SAND = '#cdc5ad' // YELLOW, faded: full yellow was too much across the app
 
 // PINK is under 3:1 on the app's lightest surface, so the app refuses it as a
@@ -41,9 +42,11 @@ export const { theme: colors, problems } = makeColors({
         'text-secondary': '#c1c0c0',
         'text-muted': GRAY,
       },
-      // text-secondary alone: quotes, tool rows and other secondary text. As an
-      // anchor, it would also tint the grays around it.
-      stops: { 200: SAND },
+      // Single stops, since an anchor would also tint the grays around it.
+      // 0 and 100: the main button and its hover. Borders, dividers and the second
+      // button are faint tints of 0. Text is 50, so it stays white.
+      // 200: text-secondary, which is quotes, tool rows and other secondary text.
+      stops: { 0: CYAN, 100: LIGHT_CYAN, 200: SAND },
     },
     git: {
       added: GREEN,
