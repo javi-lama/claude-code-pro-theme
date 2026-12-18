@@ -75,8 +75,8 @@ export const { theme: colors, problems } = makeColors({
 export const look: ThemeSetArgs = {
   colors,
   style: {
-    Text: { fontFamily: ['code'], fontSize: 13, lineHeight: 22 },
-    Heading: { fontFamily: ['code'], fontSize: 15, lineHeight: 24, fontWeight: 'bold', color: HEADING_PINK },
+    Text: { fontFamily: ['code'], fontSize: 15, lineHeight: 24 },
+    Heading: { fontFamily: ['code'], fontSize: 17, lineHeight: 26, fontWeight: 'bold', color: HEADING_PINK },
     UserMessage: {
       fontWeight: 'bold',
       backgroundColor: 'transparent',

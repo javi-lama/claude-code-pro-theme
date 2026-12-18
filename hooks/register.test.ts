@@ -121,6 +121,14 @@ test('the app paints the heading color', () => {
   expect(contrast(rgb(look.style?.Heading?.color ?? '#000000'), ground) >= 3).toBe(true)
 })
 
+test('words are no smaller than the app\'s own, and headings are larger', () => {
+  // The app draws body text at 14 and prose at 15.
+  const { Text, Heading } = look.style ?? {}
+
+  expect((Text?.fontSize ?? 0) >= 15).toBe(true)
+  expect((Heading?.fontSize ?? 0) > (Text?.fontSize ?? 0)).toBe(true)
+})
+
 test('a session start sets the look once', async ($, on) => {
   const sets: ThemeSetArgs[] = []
   on('session.start', (_, e) => ({ cwd: e.cwd }))
