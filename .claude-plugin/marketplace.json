@@ -1,0 +1,6 @@
+{
+  "name": "soft-pro-theme",
+  "description": "Soft Pro, a near-dark Monokai theme for the Claude Code desktop app",
+  "owner": { "name": "javi-lama" },
+  "plugins": [{ "name": "soft-pro-theme", "source": "./" }]
+}
